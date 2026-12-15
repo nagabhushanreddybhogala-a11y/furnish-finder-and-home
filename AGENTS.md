@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- **No backend yet.** Frontend only, on mock data; do not add Supabase, Lovable Cloud or Shopify. Why: the owner will connect their own Flask backend and AWS services.
+- **Data goes through `src/services/`.** Pages and components never import `src/data/products.ts` rows or touch `localStorage` for accounts/orders directly; they call `services/catalog.ts`, `services/auth.ts`, `services/orders.ts`. Why: swapping in the real API should only change those files.
+- **Routes load data with a plain loader + `Route.useLoaderData()`** (no React Query hydration is set up). Why: keeps SSR and client output identical.
+- **Pure rules live in `src/lib/`** (`cart.ts` totals and delivery fee, `catalog.ts` filters/sort and `/shop` URL params, `validation.ts` zod schemas) with tests in `src/test/`. Why: business rules stay testable and reusable by forms and pages.
+- **Browser-saved state (cart, session) is read in `useEffect` inside `src/context/` providers**, which expose `hydrated`. Why: avoids hydration mismatches.
+- **Shared UI in `src/components/`** (`ProductCard`, `Price`, `QuantityStepper`, `OrderSummary`, `TextField`, `RouteStates`); colours and fonts only via tokens in `src/styles.css`.
